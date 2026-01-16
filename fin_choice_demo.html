@@ -3,23 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FinChoice AI - 智能金融比价助手 (演示版)</title>
-    <!-- Tailwind CSS CDN -->
+    <title>FinChoice AI - 智能比价助手 (演示版)</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React & ReactDOM CDNs -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <!-- Babel for JSX -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
-        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { font-family: 'Inter', -apple-system, sans-serif; }
         .animate-in { animation: fadeIn 0.5s ease-out forwards; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .custom-shadow { shadow: 0 10px 40px -15px rgba(0,0,0,0.05); }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900">
@@ -28,13 +23,17 @@
     <script type="text/babel">
         const { useState, useEffect, useRef } = React;
 
-        // --- 演示剧本数据库 ---
-        const DEMO_FLOWS = {
+        /**
+         * ============================================================
+         * 【剧本配置中心】在这里修改你想要的任何文字内容
+         * ============================================================
+         */
+        const CONFIG_SCRIPTS = {
             "信用卡": [
                 {
                     step: 1,
                     reply: {
-                        replyText: "您好！正在为您启动【FinChoice 信用卡价值评估系统】。信用卡选择的核心在于『权益收益率』是否远超持卡成本。\n\n请问：\n1. 您主要的消费场景（如：商旅出差、日常网购、海淘）？\n2. 您对年费的接受度（如：希望刷卡免年费，还是愿意付费换极致权益）？",
+                        replyText: "您好！正在为您启动【FinChoice 信用卡价值评估系统】。信用卡选择的核心在于『权益收益率』是否远超持卡成本。\n\n请问：\n1. 您主要的消费场景（如：商旅出差、日常网购、海淘）？\n2. 您对年费的接受度（如：愿意付费换极致权益，还是希望刷卡免年费）？",
                         category: "咨询"
                     }
                 },
@@ -48,49 +47,40 @@
                 {
                     step: 3,
                     reply: {
-                        replyText: "深度比价完成！为您挑选了两款目前市场公认的标杆产品。整合了官方参数（含最新办卡门槛）与社交平台真实持卡人的反馈：",
+                        replyText: "深度比价完成！为您挑选了两款目前市场公认的标杆产品。整合了官方参数（含最新准入门槛）与社交平台真实持卡人的反馈：",
                         category: "信用卡深度比价报告",
                         products: [
                             { 
                                 id: 1, name: "招商银行经典白金信用卡", rate: "20:1 积分 (10:1 兑换里程)", term: "3600元/年 (1万积分抵扣)", score: 9.8,
                                 officialSpecs: [
-                                    "准入门槛：工资代发1.5万/月 或 金葵花达标(50万)三个月以上",
-                                    "年费：生日当天10倍积分任务可抵扣全额年费", 
-                                    "出行：6次/年贵宾厅 + 4次/年精选酒店会员价入住", 
-                                    "健康：1次/年深度体检 + 洁牙 + 12次/年高尔夫练习场",
-                                    "保险：1500万航空意外险 + 延误4小时起赔"
+                                    "准入门槛：代发1.5万/月",
+                                    "年费政策：积分抵扣", 
+                                    "贵宾厅：6次/年全球", 
+                                    "酒店权益：4次会员价",
+                                    "体检洁牙：1次/年",
+                                    "航空意外：1500万"
                                 ],
-                                communityPros: [
-                                    "权益价值之王，酒店权益用两次就回本。只要名下资产达标，下卡其实很快。"
-                                ],
-                                communityCons: [
-                                    "网申极其容易被秒拒，建议直接去柜台找客户经理递交纸质材料（进件）。",
-                                    "对不在线下消费的人极度不友好，网购（支付宝/微信）常年没分，年费压力大。"
-                                ],
-                                reason: "针对高频商旅用户且资产储备充足的用户，这是目前综合回报率最高的标杆产品。", isTopPick: true 
+                                communityPros: ["权益价值极高，酒店权益用两次就回本。"],
+                                communityCons: ["网购无积分。网申易秒拒，建议找客户经理递件。"],
+                                reason: "针对资产充足且有商旅需求的用户，这是目前综合回报率最高的标杆。", isTopPick: true 
                             },
                             { 
                                 id: 2, name: "中国银行数字白金卡", rate: "消费笔笔返现1% (指定商户)", term: "有效期内无条件免年费", score: 8.5,
                                 officialSpecs: [
-                                    "准入门槛：年满18周岁，有稳定工作及社保记录即可",
-                                    "年费：有效期内终身免年费，无任何刷卡压力", 
-                                    "返现：指定境外线上商户返现1%，月上限100元", 
-                                    "安全：支持一键开关境外支付，防盗刷能力极强", 
-                                    "基础：享受银联白金级基础保险保障"
+                                    "准入门槛：有社保即可",
+                                    "年费政策：终身免年费", 
+                                    "返现比例：1% 笔笔返", 
+                                    "月度上限：100元",
+                                    "支付安全：一键开关境外",
+                                    "保险保障：银联白金级"
                                 ],
-                                communityPros: [
-                                    "真正的『新手友好卡』，门槛极低，基本有社保都能过。批卡速度非常快。",
-                                    "海淘非常划算，返现到账很准时，不需要动脑子计算。"
-                                ],
-                                communityCons: [
-                                    "权益贫瘠，完全没有贵宾厅、接送机。仅仅是一个白金级别的支付工具。",
-                                    "额度普遍给得比较保守（3-5万左右居多），不适合大额消费。"
-                                ],
-                                reason: "适合初次申办白金卡、或不希望在年费上投入精力，仅需基础金融功能的佛系持卡人。", isTopPick: false 
+                                communityPros: ["新手友好，门槛极低。批卡快，不用操心年费。"],
+                                communityCons: ["无贵宾厅等增值权益。额度给得比较保守。"],
+                                reason: "适合初次办白金卡，或仅需基础支付功能的佛系持卡人。", isTopPick: false 
                             }
                         ],
-                        overallReason: "【诊断建议】针对高频商旅画像，招行经典白提供了极高的服务价值，但其『1.5万代发』的硬性门槛排除了大部分初级用户。如果您是职场新人，建议先从中行数字白入手积累信用额度。",
-                        riskTip: "⚠️ 信用卡需按时还款以免产生逾期费。经典白积分抵扣需手动操作，逾期未扣积分会产生刚性扣费。建议申请前咨询当地网点了解最新的『地区准入细则』。"
+                        overallReason: "【诊断建议】招行经典白提供了极高的服务价值，但其门槛较高。若您是职场新人，建议先从中行数字白入手。高频差旅人士请首选招行以对冲出行成本。",
+                        riskTip: "⚠️ 信用卡需按时还款。经典白积分抵扣需手动操作，逾期未扣分会产生刚性扣费。"
                     }
                 }
             ],
@@ -98,40 +88,50 @@
                 {
                     step: 1,
                     reply: {
-                        replyText: "正在为您检索全国主流银行【大额存单与定期存款】。当前市场处于利率下行周期，『锁定长期利率』是核心。\n\n请问：\n1. 您计划存储的资金规模（如：20万以上可看大额存单）？\n2. 预期的存储期限（1年/3年/5年）？",
+                        replyText: "正在为您检索全国主流银行【大额存单与定期存款】。当前市场利率下行，『锁定长期利率』是核心。\n\n请问：\n1. 您的计划资金规模（20万以上可看大额存单）？\n2. 预期的存储期限（1年/3年/5年）？",
                         category: "咨询"
                     }
                 },
                 {
                     step: 2,
                     reply: {
-                        replyText: "收到。大额资金且追求中长期稳健。最后一个问题：这笔钱在未来 3-5 年内是否有『中途取用』的可能性？这决定了是否需要配置支持『转让』的大额存单。",
+                        replyText: "收到。大额资金且追求稳健。最后一个问题：这笔钱在未来 3-5 年内是否有『中途取用』的可能性？这决定了是否需要配置支持『转让』的产品。",
                         category: "咨询"
                     }
                 },
                 {
                     step: 3,
                     reply: {
-                        replyText: "检索完毕！为您对比了互联网银行与传统大行。整合了官网牌价与社区关于『转让成功率』的实测：",
+                        replyText: "检索完毕！为您对比了互联网银行与传统大行。整合了官网牌价与社区关于『转让成功率』的实测分享：",
                         category: "存款比价报告",
                         products: [
                             { 
-                                id: 3, name: "微众银行大额存单 (转让版)", rate: "3.0% ~ 3.25%", term: "5年期 (支持实时挂单转让)", score: 9.6,
-                                officialSpecs: ["利率：远超同业平均水平", "流动性：支持平台内转让给其他用户", "保障：50万以内受存款保险条例全额保障", "门槛：20万元起存"],
-                                communityPros: ["转让功能非常丝滑，热门时段挂单几乎秒成交，变相实现了活期的流动性。"],
-                                communityCons: ["额度极度紧缺，每天早上需要像抢购一样刷 App，不然很难买到。"],
-                                reason: "在保证高利率的同时解决了长期存款『不敢存』的痛点，流动性管理非常先进。", isTopPick: true 
+                                id: 3, name: "微众银行大额存单 (转让版)", rate: "3.0% ~ 3.25%", term: "5年期 (支持转让)", score: 9.6,
+                                officialSpecs: [
+                                    "利率水平：同业高位",
+                                    "流动性：支持平台转让",
+                                    "起存金额：20万元",
+                                    "安全保障：存款保险覆盖"
+                                ],
+                                communityPros: ["转让非常丝滑，挂单几乎秒成交，变相实现了活期流动性。"],
+                                communityCons: ["额度极度紧缺，每天早上9点需要抢。"],
+                                reason: "解决了长期存款『不敢存』的痛点，流动性管理非常先进。", isTopPick: true 
                             },
                             { 
-                                id: 4, name: "招商银行定期存款", rate: "2.15% ~ 2.30%", term: "3年期", score: 8.0,
-                                officialSpecs: ["稳定性：老牌大行，系统极其稳健", "服务：网点覆盖广，手机 App 交互体验极佳", "功能：支持部分提前支取（按活期计息）"],
-                                communityPros: ["不用抢，额度管够。App 里的资产报告写得很清晰，适合不想折腾的人。"],
-                                communityCons: ["利率对比互联网银行偏低，且如果提前支取，利息损失巨大。"],
+                                id: 4, name: "工商银行定期存款", rate: "1.95% ~ 2.15%", term: "3年期 (普通定存)", score: 8.0,
+                                officialSpecs: [
+                                    "稳定性：宇宙大行系统",
+                                    "网点覆盖：全国随处可办",
+                                    "起存金额：50元起",
+                                    "提前支取：按活期计息"
+                                ],
+                                communityPros: ["不用抢，额度管够。适合资产量极大、只求绝对稳健的用户。"],
+                                communityCons: ["利率偏低，如果提前支取，利息损失巨大。"],
                                 reason: "适合作为资产配置的底层压舱石，追求极致省心。", isTopPick: false 
                             }
                         ],
-                        overallReason: "【存款配置报告】当前利率环境下，微众银行的 3% 以上利率属于稀缺资源。其转让机制解决了 5 年期太久的焦虑，是平衡收益与流动性的最优选。",
-                        riskTip: "⚠️ 存款虽稳，但建议单一银行存储额度控制在 50 万以内以享受全额保险覆盖。"
+                        overallReason: "【配置建议】微众银行的3%以上利率属于稀缺资源。招行/工行则适合作为保底选择。",
+                        riskTip: "⚠️ 建议单一银行存储额控制在50万以内以享受全额保险覆盖。"
                     }
                 }
             ],
@@ -139,14 +139,14 @@
                 {
                     step: 1,
                     reply: {
-                        replyText: "正在启动【FinChoice 理财研选系统】。理财产品已全面净值化，核心看『风险波动控制』。\n\n请问：\n1. 您的风险偏好：是否能接受净值短期波动（如 0.2% 左右的小幅回撤）？\n2. 资金计划：是作为『活钱替代』还是 6 个月以上的『增值储备』？",
+                        replyText: "正在启动【FinChoice 理财研选系统】。理财产品已全面净值化，核心看『风险波动控制』。\n\n请问：\n1. 您的风险偏好：是否能接受 0.2% 左右的小幅净值波动？\n2. 资金计划：是『活钱替代』还是 6 个月以上的『增值储备』？",
                         category: "咨询"
                     }
                 },
                 {
                     step: 2,
                     reply: {
-                        replyText: "明白了。最后一个追问：您是否在意『估值方式』？目前市场上有『摊余成本法（波动极小）』和『市值法（波动明显但收益空间大）』两种逻辑。",
+                        replyText: "明白了。最后一个追问：您是否在意『估值方式』？目前有『摊余成本法（波动极小）』和『市值法（波动明显但收益空间大）』两种。",
                         category: "咨询"
                     }
                 },
@@ -158,33 +158,45 @@
                         products: [
                             { 
                                 id: 5, name: "兴银理财 - 稳盈系列 (摊余成本法)", rate: "2.8% ~ 3.2% (基准)", term: "180天封闭期", score: 9.6,
-                                officialSpecs: ["风险等级：R1 极低风险", "核心逻辑：摊余成本法 (净值曲线几乎为直线)", "最大回撤：0.00% (未出现日回撤)", "费用：管理费0.1%/年，无分成"],
-                                communityPros: ["心脏病患者福音，净值每天涨一分，从来没绿过。底层资产都是国企债，非常安心。"],
-                                communityCons: ["流动性很死，不到时间不能取。债市大涨时它也只能拿利息，收益平庸。"],
-                                reason: "适合对回撤『零容忍』的用户，作为定存的最佳替代。", isTopPick: true 
+                                officialSpecs: [
+                                    "风险等级：R1 极低风险",
+                                    "估值方式：摊余成本法",
+                                    "最大回撤：0.00% (稳健)",
+                                    "管理费率：0.1%/年",
+                                    "底层投向：高等级信用债",
+                                    "申赎到账：T+1 到账"
+                                ],
+                                communityPros: ["心脏病患者福音，净值直线向上。底层资产稳健。"],
+                                communityCons: ["不到时间不能取。债市大涨时收益平庸。"],
+                                reason: "适合对回撤『零容忍』的用户，作为定存的最佳替代方案。", isTopPick: true 
                             },
                             { 
-                                id: 6, name: "平安理财 - 卓越系列 (市值法)", rate: "3.5% ~ 4.5% (基准)", term: "T+1 申赎", score: 9.0,
-                                officialSpecs: ["风险等级：R2 中低风险", "核心逻辑：市值法 (随金融市场波动实时定价)", "历史回撤：0.35% (近一年最大)", "费用：管理费0.3%/年 + 超额提成"],
-                                communityPros: ["收益爆发力强，行情好时年化能冲到5%以上。赎回第二天上午就到账了。"],
-                                communityCons: ["波动有点吓人，有时候一天跌掉一个礼拜的涨幅。新手看 App 容易慌。"],
-                                reason: "适合有一定经验，追求流动性与超额收益平衡的进阶用户。", isTopPick: false 
+                                id: 6, name: "平安理财 - 卓越系列 (市值法)", rate: "3.5% ~ 4.5% (基准)", term: "T+1 随心申赎", score: 9.0,
+                                officialSpecs: [
+                                    "风险等级：R2 中低风险",
+                                    "估值方式：市值法",
+                                    "历史回撤：0.35% (近一年)",
+                                    "费用结构：0.3% + 提成",
+                                    "底层投向：固收+红利股",
+                                    "申赎到账：T+1 到账"
+                                ],
+                                communityPros: ["收益爆发力强，行情好时年化破5%。赎回体验好。"],
+                                communityCons: ["波动明显，新手看App容易慌。到账时间偶有波动。"],
+                                reason: "适合有经验、追求流动性与超额收益平衡的进阶用户。", isTopPick: false 
                             }
                         ],
-                        overallReason: "【理财诊断】兴银稳盈剔除了价格波动干扰，适合稳健底仓。平安卓越则适合博取超额收益。建议 7:3 比例配置，这种『哑铃型』组合最能对抗当前市场波动。",
-                        riskTip: "⚠️ 理财非存款，基准不代表预期。请重点关注『最大回撤』指标而非单纯看利率。"
+                        overallReason: "【理财诊断】兴银稳盈适合做稳健底仓，无视市场波动。平安卓越则适合博取超额收益，随取随用。建议 7:3 比例配置，兼顾稳定与收益。",
+                        riskTip: "⚠️ 理财非存款。请重点关注『最大回撤』指标而非单纯看基准利率。"
                     }
                 }
             ]
         };
 
-        // --- 子组件: 图标渲染辅助 ---
         const Icon = ({ name, className = "" }) => {
             useEffect(() => { lucide.createIcons(); }, [name]);
             return <i data-lucide={name} className={className}></i>;
         };
 
-        // --- 子组件: 效益测算器 ---
         const CalculatorBox = ({ flowType, productName }) => {
             const [val, setVal] = useState(10);
             const isCard = flowType === '信用卡';
@@ -193,10 +205,10 @@
             const resultValue = isCard ? val * 250 + 1200 : val * 320;
 
             return (
-                <div className="bg-gradient-to-br from-blue-50 to-white p-6 rounded-2xl border border-blue-100 mt-4 shadow-sm">
+                <div className="bg-gradient-to-br from-blue-50 to-white p-6 rounded-2xl border border-blue-100 mt-4 shadow-sm animate-in">
                     <div className="flex items-center gap-2 mb-4 text-blue-900 font-bold text-sm">
                         <Icon name="calculator" className="w-4 h-4" />
-                        <span>效益动态测算器 ({productName})</span>
+                        <span>效益动态测算 ({productName})</span>
                     </div>
                     <div className="space-y-4">
                         <div className="flex justify-between items-center text-xs">
@@ -204,10 +216,8 @@
                             <span className="font-bold text-blue-600">{val} {isCard ? '次' : '万'}</span>
                         </div>
                         <input 
-                            type="range" 
-                            className="w-full h-2 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-blue-600"
-                            value={val}
-                            onChange={(e) => setVal(Number(e.target.value))}
+                            type="range" className="w-full h-2 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                            value={val} onChange={(e) => setVal(Number(e.target.value))}
                             min={isCard ? 1 : 10} max={isCard ? 24 : 100} step={isCard ? 1 : 10}
                         />
                         <div className="bg-white p-4 rounded-xl border border-blue-50 flex justify-between items-center shadow-inner">
@@ -219,11 +229,10 @@
             );
         };
 
-        // --- 主程序 ---
         function App() {
             const [messages, setMessages] = useState([{ 
                 role: 'assistant', 
-                content: '您好！我是 FinChoice AI。我已经为您整合了【12 家银行官网参数】与【社区真实用户红黑榜】。请问您目前想关注哪类产品？',
+                content: '您好！我是 FinChoice AI。我已经为您整合了最新【官方数据】与【社区红黑榜】。请问您目前想关注哪类产品？',
                 type: 'text'
             }]);
             const [input, setInput] = useState('');
@@ -246,21 +255,29 @@
                 setLoading(true);
 
                 setTimeout(() => {
+                    const detectFlow = (str) => {
+                        if (str.includes("卡")) return "信用卡";
+                        if (str.includes("存") || str.includes("定")) return "存款";
+                        if (str.includes("理财")) return "理财";
+                        return null;
+                    };
+
+                    const newDetectedFlow = detectFlow(text);
                     let flowKey = activeFlow;
                     let currentStep = step;
-
-                    if (!flowKey) {
-                        if (text.includes("卡")) flowKey = "信用卡";
-                        else if (text.includes("存") || text.includes("定")) flowKey = "存款";
-                        else if (text.includes("理财")) flowKey = "理财";
+                    
+                    if (newDetectedFlow) {
+                        flowKey = newDetectedFlow;
+                        currentStep = 0;
                         setActiveFlow(flowKey);
+                        setStep(1);
                     }
 
-                    let replyData = (flowKey && DEMO_FLOWS[flowKey][currentStep]) 
-                        ? DEMO_FLOWS[flowKey][currentStep].reply 
-                        : { replyText: "已收到。我会为您持续关注市场异动。如有更好的费率上线，我会第一时间提醒您。", category: "问答" };
+                    let replyData = (flowKey && CONFIG_SCRIPTS[flowKey][currentStep]) 
+                        ? CONFIG_SCRIPTS[flowKey][currentStep].reply 
+                        : { replyText: "已收到。您可以输入“办信用卡”、“存钱”或“买理财”来开启新的深度比价。", category: "问答" };
                     
-                    if (flowKey && DEMO_FLOWS[flowKey][currentStep]) setStep(currentStep + 1);
+                    if (flowKey && CONFIG_SCRIPTS[flowKey][currentStep] && !newDetectedFlow) setStep(currentStep + 1);
 
                     setMessages(prev => [...prev, { 
                         role: 'assistant', 
@@ -269,31 +286,25 @@
                         data: replyData 
                     }]);
                     setLoading(false);
-                }, 1200);
+                }, 1000);
             };
 
             return (
-                <div className="flex flex-col h-screen bg-slate-50 overflow-hidden">
+                <div className="flex flex-col h-screen bg-slate-50 overflow-hidden text-slate-900">
                     <header className="bg-white/95 backdrop-blur-md border-b px-6 py-4 flex items-center justify-between sticky top-0 z-30 shadow-sm">
                         <div className="flex items-center gap-3">
-                            <div className="bg-blue-600 p-2 rounded-xl text-white shadow-lg shadow-blue-200">
-                                <Icon name="trending-up" className="w-5 h-5" />
-                            </div>
+                            <div className="bg-blue-600 p-2 rounded-xl text-white shadow-lg"><Icon name="trending-up" className="w-5 h-5" /></div>
                             <div>
                                 <h1 className="text-lg font-black tracking-tight">FinChoice <span className="text-blue-600">AI</span></h1>
-                                <div className="flex items-center gap-1.5 text-[10px] text-slate-400 font-bold uppercase tracking-widest">
+                                <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest flex items-center gap-1">
                                     <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></span>
-                                    Verified Insight Engine
+                                    Seamless Logic Engine V2.2
                                 </div>
                             </div>
                         </div>
                         <div className="hidden md:flex gap-3">
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-blue-50 rounded-full border border-blue-100 text-[10px] font-bold text-blue-600 uppercase">
-                                <Icon name="database" className="w-3 h-3" /> 官方数据同步
-                            </div>
-                            <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-50 rounded-full border border-amber-100 text-[10px] font-bold text-amber-700 uppercase">
-                                <Icon name="users" className="w-3 h-3" /> 社区情报接入
-                            </div>
+                            <div className="px-3 py-1 bg-blue-50 rounded-full border border-blue-100 text-[10px] font-bold text-blue-600 uppercase">官方参数核验</div>
+                            <div className="px-3 py-1 bg-amber-50 rounded-full border border-amber-100 text-[10px] font-bold text-amber-700 uppercase">社区真实评价</div>
                         </div>
                     </header>
 
@@ -305,7 +316,7 @@
                                         {msg.role === 'assistant' && (
                                             <div className="flex items-center justify-between mb-4 border-b pb-2">
                                                 <div className="flex items-center gap-2 text-[10px] font-black text-blue-600 uppercase tracking-tighter">
-                                                    <Icon name="sparkles" className="w-3 h-3" /> {msg.type === 'comparison' ? '多源深度比价报告' : '意图决策'}
+                                                    <Icon name="sparkles" className="w-3 h-3" /> {msg.type === 'comparison' ? '多源深度比价' : '咨询对话'}
                                                 </div>
                                             </div>
                                         )}
@@ -313,60 +324,66 @@
                                         
                                         {msg.type === 'comparison' && msg.data && (
                                             <div className="mt-6 pt-4 space-y-8 text-slate-900">
-                                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
                                                     {msg.data.products?.map(p => (
                                                         <div key={p.id} className={`flex flex-col p-6 rounded-2xl border-2 transition-all ${p.isTopPick ? 'border-blue-500 bg-blue-50/10' : 'border-slate-100 bg-slate-50/50'}`}>
                                                             <div className="flex justify-between items-start mb-4">
-                                                                <h4 className="font-black text-base pr-2">{p.name}</h4>
-                                                                {p.isTopPick && <span className="bg-blue-600 text-white text-[9px] font-black px-2 py-1 rounded-full uppercase">Top Pick</span>}
+                                                                <h4 className="font-black text-base pr-2 leading-tight break-words">{p.name}</h4>
+                                                                {p.isTopPick && <span className="bg-blue-600 text-white text-[9px] font-black px-2 py-1 rounded-full uppercase shrink-0 whitespace-nowrap">AI Pick</span>}
                                                             </div>
-                                                            <div className="bg-white rounded-2xl p-4 mb-5 border border-blue-50">
-                                                                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{p.term}</div>
-                                                                <div className="text-3xl font-black text-blue-600">{p.rate}</div>
+
+                                                            <div className="bg-white rounded-2xl p-4 mb-5 border border-blue-50 shadow-sm">
+                                                                <div className="flex justify-between items-start mb-1">
+                                                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">核心回报/年化</span>
+                                                                    <span className="text-[9px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full whitespace-nowrap">{p.term}</span>
+                                                                </div>
+                                                                <div className="text-2xl font-black text-blue-600 truncate">{p.rate}</div>
                                                             </div>
+
                                                             <div className="space-y-6 flex-1">
-                                                                <div>
-                                                                    <div className="flex items-center gap-1.5 text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2"><Icon name="building-2" className="w-3 h-3" /> 官方核验参数</div>
-                                                                    <ul className="space-y-1.5">{p.officialSpecs?.map((spec, i) => (<li key={i} className="text-[12px] text-slate-600 flex items-start gap-2"><div className="w-1.5 h-1.5 rounded-full bg-blue-300 mt-1.5 shrink-0" />{spec}</li>))}</ul>
+                                                                <div className="bg-slate-50/50 p-3 rounded-xl border border-slate-100">
+                                                                    <div className="flex items-center gap-1.5 text-[9px] font-black text-slate-400 uppercase tracking-widest mb-3"><Icon name="building-2" className="w-3 h-3" /> 官方标准披露</div>
+                                                                    <ul className="grid grid-cols-2 gap-x-2 gap-y-2">
+                                                                        {p.officialSpecs?.map((spec, i) => (
+                                                                            <li key={i} className="text-[10px] text-slate-600 flex items-start gap-1 leading-tight">
+                                                                                <div className="w-1 h-1 rounded-full bg-blue-300 mt-1 shrink-0" />
+                                                                                <span className="break-words">{spec}</span>
+                                                                            </li>
+                                                                        ))}
+                                                                    </ul>
                                                                 </div>
                                                                 <div className="grid grid-cols-1 gap-2">
-                                                                    <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-100/50">
+                                                                    <div className="p-3 bg-emerald-50/50 rounded-xl border border-emerald-100/30">
                                                                         <div className="flex items-center gap-1 text-[9px] font-bold text-emerald-600 mb-1"><Icon name="thumbs-up" className="w-3 h-3" /> 社区红榜</div>
-                                                                        <div className="space-y-1.5">
-                                                                            {p.communityPros.map((pro, i) => (
-                                                                                <p key={i} className="text-[11px] text-emerald-800 italic leading-relaxed">{pro}</p>
-                                                                            ))}
-                                                                        </div>
+                                                                        {p.communityPros.map((pro, i) => <p key={i} className="text-[11px] text-emerald-800 italic leading-relaxed">{pro}</p>)}
                                                                     </div>
-                                                                    <div className="p-3 bg-rose-50 rounded-xl border border-rose-100/50">
+                                                                    <div className="p-3 bg-rose-50/50 rounded-xl border border-rose-100/30">
                                                                         <div className="flex items-center gap-1 text-[9px] font-bold text-rose-600 mb-1"><Icon name="thumbs-down" className="w-3 h-3" /> 社区黑榜</div>
-                                                                        <div className="space-y-1.5">
-                                                                            {p.communityCons.map((con, i) => (
-                                                                                <p key={i} className="text-[11px] text-rose-800 italic leading-relaxed">{con}</p>
-                                                                            ))}
-                                                                        </div>
+                                                                        {p.communityCons.map((con, i) => <p key={i} className="text-[11px] text-rose-800 italic leading-relaxed">{con}</p>)}
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                            <button className="mt-6 w-full py-3 bg-blue-600 text-white text-xs font-black rounded-2xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2 shadow-lg shadow-blue-100">前往官网细则 <Icon name="external-link" className="w-3 h-3" /></button>
+                                                            
+                                                            {/* 修复：按钮内部居中及图标换行问题 */}
+                                                            <button className="mt-6 w-full py-3 px-4 bg-blue-600 text-white text-xs font-black rounded-2xl hover:bg-blue-700 shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95 whitespace-nowrap">
+                                                                <span>前往官网细则</span>
+                                                                <Icon name="external-link" className="w-3.5 h-3.5 shrink-0" />
+                                                            </button>
                                                         </div>
                                                     ))}
                                                 </div>
                                                 {msg.data.products?.[0] && <CalculatorBox flowType={activeFlow} productName={msg.data.products[0].name} />}
                                                 <div className="bg-slate-950 text-white p-8 rounded-3xl space-y-6 shadow-2xl relative overflow-hidden">
-                                                    <div className="flex gap-4">
+                                                    <div className="flex gap-4 text-white">
                                                         <Icon name="check-circle-2" className="w-6 h-6 text-blue-400 shrink-0" />
                                                         <div>
                                                             <span className="font-black text-blue-400 block mb-2 text-xs uppercase tracking-[0.2em]">FinChoice 深度诊断报告</span>
                                                             <div className="text-slate-300 text-sm leading-relaxed whitespace-pre-wrap">{msg.data.overallReason}</div>
                                                         </div>
                                                     </div>
-                                                    <div className="flex gap-4 pt-6 border-t border-white/10">
+                                                    <div className="flex gap-4 pt-6 border-t border-white/10 text-white">
                                                         <Icon name="alert-triangle" className="w-6 h-6 text-amber-400 shrink-0" />
-                                                        <div>
-                                                            <span className="font-black text-amber-400 block mb-1 text-[10px] uppercase tracking-widest">动态风险提示</span>
-                                                            <p className="text-slate-400 text-xs leading-relaxed">{msg.data.riskTip}</p>
-                                                        </div>
+                                                        <div><span className="font-black text-amber-400 block mb-1 text-[10px] uppercase tracking-widest">动态风险提示</span><p className="text-slate-400 text-xs leading-relaxed">{msg.data.riskTip}</p></div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -378,10 +395,7 @@
                                 <div className="flex justify-start">
                                     <div className="bg-white border p-6 rounded-3xl shadow-sm flex items-center gap-5 animate-pulse">
                                         <Icon name="loader-2" className="w-7 h-7 text-blue-600 animate-spin" />
-                                        <div>
-                                            <p className="text-sm font-black">正在分析全网情报...</p>
-                                            <p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-tight">核验各大行官方接口 并 提取社交媒体真实评价</p>
-                                        </div>
+                                        <div><p className="text-sm font-black">正在分析全网情报...</p><p className="text-[10px] text-slate-400 font-bold uppercase mt-1 tracking-tight">核验官网API 并 提取社区真实反馈</p></div>
                                     </div>
                                 </div>
                             )}
@@ -391,35 +405,22 @@
 
                     <footer className="bg-white border-t p-4 md:p-8 z-30 shadow-lg">
                         <div className="max-w-4xl mx-auto space-y-4">
-                            <div className="flex items-center gap-3 bg-slate-100 p-2 rounded-[24px] border focus-within:ring-4 focus-within:ring-blue-500/10 focus-within:bg-white transition-all duration-300">
+                            <div className="flex items-center gap-3 bg-slate-100 p-2 rounded-[24px] border focus-within:ring-4 focus-within:ring-blue-500/10 transition-all duration-300">
                                 <div className="p-2 ml-1 text-slate-400"><Icon name="search" className="w-5 h-5" /></div>
                                 <input 
-                                    type="text" 
-                                    placeholder={!activeFlow ? "试试输入：办信用卡 / 存定期存款 / 买点理财" : "继续回答以精炼您的诊断报告..."} 
+                                    type="text" placeholder={!activeFlow ? "输入关键词开启：办信用卡 / 存钱 / 买理财" : "回答追问，或输入新关键词切换剧本..."} 
                                     className="flex-1 bg-transparent border-none outline-none text-sm md:text-base py-3"
-                                    value={input}
-                                    onChange={(e) => setInput(e.target.value)}
-                                    onKeyPress={(e) => e.key === 'Enter' && handleSend()}
-                                    disabled={loading}
+                                    value={input} onChange={(e) => setInput(e.target.value)} onKeyPress={(e) => e.key === 'Enter' && handleSend()} disabled={loading}
                                 />
-                                <button 
-                                    className={`p-3.5 rounded-[20px] transition-all duration-300 ${input && !loading ? 'bg-blue-600 text-white shadow-xl shadow-blue-200' : 'bg-slate-300 text-slate-100'}`}
-                                    onClick={() => handleSend()}
-                                >
-                                    <Icon name="send" className="w-5 h-5" />
-                                </button>
+                                <button className={`p-3.5 rounded-[20px] transition-all duration-300 ${input && !loading ? 'bg-blue-600 text-white shadow-xl' : 'bg-slate-300 text-slate-100'}`} onClick={() => handleSend()}><Icon name="send" className="w-5 h-5" /></button>
                             </div>
                             <div className="flex justify-between items-center px-4">
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">
-                                    演示剧本模式：数据来源于 2025 年 Q1 市场真实动态。
-                                </p>
-                                {!activeFlow && (
-                                    <div className="flex gap-2">
-                                        <button onClick={() => handleSend("我想办信用卡")} className="text-[10px] bg-blue-50 text-blue-700 px-3 py-1.5 rounded-xl border border-blue-100 font-bold hover:bg-blue-100 transition-colors">办卡演示</button>
-                                        <button onClick={() => handleSend("我想存定期存款")} className="text-[10px] bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl border border-emerald-100 font-bold hover:bg-emerald-100 transition-colors">定存演示</button>
-                                        <button onClick={() => handleSend("我想买点理财")} className="text-[10px] bg-purple-50 text-purple-700 px-3 py-1.5 rounded-xl border border-purple-100 font-bold hover:bg-purple-100 transition-colors">理财演示</button>
-                                    </div>
-                                )}
+                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight">提示：对话过程中随时输入“卡”、“存”或“理财”可直接重置并切换主题。</p>
+                                <div className="flex gap-2">
+                                    <button onClick={() => handleSend("我想办张信用卡")} className="text-[10px] bg-blue-50 text-blue-700 px-3 py-1.5 rounded-xl border border-blue-100 font-bold hover:bg-blue-100">办卡剧本</button>
+                                    <button onClick={() => handleSend("我想存钱")} className="text-[10px] bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl border border-emerald-100 font-bold hover:bg-emerald-100">定存剧本</button>
+                                    <button onClick={() => handleSend("我想买理财")} className="text-[10px] bg-purple-50 text-purple-700 px-3 py-1.5 rounded-xl border border-purple-100 font-bold hover:bg-purple-100">理财剧本</button>
+                                </div>
                             </div>
                         </div>
                     </footer>
