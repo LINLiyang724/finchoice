@@ -48,26 +48,49 @@
                 {
                     step: 3,
                     reply: {
-                        replyText: "深度比价完成！为您挑选了两款目前市场公认的标杆产品。整合了官方参数与社交平台真实持卡人的反馈：",
+                        replyText: "深度比价完成！为您挑选了两款目前市场公认的标杆产品。整合了官方参数（含最新办卡门槛）与社交平台真实持卡人的反馈：",
                         category: "信用卡深度比价报告",
                         products: [
                             { 
                                 id: 1, name: "招商银行经典白金信用卡", rate: "20:1 积分 (10:1 兑换里程)", term: "3600元/年 (1万积分抵扣)", score: 9.8,
-                                officialSpecs: ["年费：生日当天10倍积分任务可抵扣", "出行：6次/年贵宾厅 + 4次/年精选酒店会员价", "健康：1次/年体检 + 洁牙 + 12次/年高尔夫", "保险：1500万航意险 + 延误4小时起赔"],
-                                communityPros: ["权益之王，只要生日当天刷2万块攒够积分，几乎是白嫖顶尖五星酒店和体检权益。"],
-                                communityCons: ["网购基本无积分（支付宝/微信常年没分），对不在线下消费的人极度不友好。"],
-                                reason: "针对高频商旅用户，只要能通过积分任务解决年费，它是目前综合回报率最高的产品。", isTopPick: true 
+                                officialSpecs: [
+                                    "准入门槛：工资代发1.5万/月 或 金葵花达标(50万)三个月以上",
+                                    "年费：生日当天10倍积分任务可抵扣全额年费", 
+                                    "出行：6次/年贵宾厅 + 4次/年精选酒店会员价入住", 
+                                    "健康：1次/年深度体检 + 洁牙 + 12次/年高尔夫练习场",
+                                    "保险：1500万航空意外险 + 延误4小时起赔"
+                                ],
+                                communityPros: [
+                                    "权益价值之王，酒店权益用两次就回本。只要名下资产达标，下卡其实很快。"
+                                ],
+                                communityCons: [
+                                    "网申极其容易被秒拒，建议直接去柜台找客户经理递交纸质材料（进件）。",
+                                    "对不在线下消费的人极度不友好，网购（支付宝/微信）常年没分，年费压力大。"
+                                ],
+                                reason: "针对高频商旅用户且资产储备充足的用户，这是目前综合回报率最高的标杆产品。", isTopPick: true 
                             },
                             { 
                                 id: 2, name: "中国银行数字白金卡", rate: "消费笔笔返现1% (指定商户)", term: "有效期内无条件免年费", score: 8.5,
-                                officialSpecs: ["年费：有效期内终身免年费，无刷卡限制", "返现：指定境外商户返现1%，月上限100元", "安全：支持一键开关境外支付，防盗刷极强", "基础：银联白金级基础保险保障"],
-                                communityPros: ["真正的省心卡，不用记次数，不用算积分，海淘返现到账极快。"],
-                                communityCons: ["权益贫瘠，完全没有贵宾厅、接送机，仅作为一个支付工具使用。"],
-                                reason: "适合不希望在年费上投入精力、仅需要海淘返现功能的佛系持卡人。", isTopPick: false 
+                                officialSpecs: [
+                                    "准入门槛：年满18周岁，有稳定工作及社保记录即可",
+                                    "年费：有效期内终身免年费，无任何刷卡压力", 
+                                    "返现：指定境外线上商户返现1%，月上限100元", 
+                                    "安全：支持一键开关境外支付，防盗刷能力极强", 
+                                    "基础：享受银联白金级基础保险保障"
+                                ],
+                                communityPros: [
+                                    "真正的『新手友好卡』，门槛极低，基本有社保都能过。批卡速度非常快。",
+                                    "海淘非常划算，返现到账很准时，不需要动脑子计算。"
+                                ],
+                                communityCons: [
+                                    "权益贫瘠，完全没有贵宾厅、接送机。仅仅是一个白金级别的支付工具。",
+                                    "额度普遍给得比较保守（3-5万左右居多），不适合大额消费。"
+                                ],
+                                reason: "适合初次申办白金卡、或不希望在年费上投入精力，仅需基础金融功能的佛系持卡人。", isTopPick: false 
                             }
                         ],
-                        overallReason: "【诊断建议】针对高频商旅画像，招行经典白提供的权益包价值约 5000 元/年。如果您每季度出差超过3次，其酒店权益将直接转化为实打实的现金节省。中行卡则适合作为海淘辅助。",
-                        riskTip: "⚠️ 经典白积分抵扣需手动操作，逾期未扣积分会刚性扣除现金年费。请务必关注积分日历。"
+                        overallReason: "【诊断建议】针对高频商旅画像，招行经典白提供了极高的服务价值，但其『1.5万代发』的硬性门槛排除了大部分初级用户。如果您是职场新人，建议先从中行数字白入手积累信用额度。",
+                        riskTip: "⚠️ 信用卡需按时还款以免产生逾期费。经典白积分抵扣需手动操作，逾期未扣积分会产生刚性扣费。建议申请前咨询当地网点了解最新的『地区准入细则』。"
                     }
                 }
             ],
@@ -309,11 +332,19 @@
                                                                 <div className="grid grid-cols-1 gap-2">
                                                                     <div className="p-3 bg-emerald-50 rounded-xl border border-emerald-100/50">
                                                                         <div className="flex items-center gap-1 text-[9px] font-bold text-emerald-600 mb-1"><Icon name="thumbs-up" className="w-3 h-3" /> 社区红榜</div>
-                                                                        <p className="text-[11px] text-emerald-800 italic">{p.communityPros[0]}</p>
+                                                                        <div className="space-y-1.5">
+                                                                            {p.communityPros.map((pro, i) => (
+                                                                                <p key={i} className="text-[11px] text-emerald-800 italic leading-relaxed">{pro}</p>
+                                                                            ))}
+                                                                        </div>
                                                                     </div>
                                                                     <div className="p-3 bg-rose-50 rounded-xl border border-rose-100/50">
                                                                         <div className="flex items-center gap-1 text-[9px] font-bold text-rose-600 mb-1"><Icon name="thumbs-down" className="w-3 h-3" /> 社区黑榜</div>
-                                                                        <p className="text-[11px] text-rose-800 italic">{p.communityCons[0]}</p>
+                                                                        <div className="space-y-1.5">
+                                                                            {p.communityCons.map((con, i) => (
+                                                                                <p key={i} className="text-[11px] text-rose-800 italic leading-relaxed">{con}</p>
+                                                                            ))}
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -360,7 +391,7 @@
 
                     <footer className="bg-white border-t p-4 md:p-8 z-30 shadow-lg">
                         <div className="max-w-4xl mx-auto space-y-4">
-                            <div className="flex items-center gap-3 bg-slate-100 p-2 rounded-[28px] border focus-within:ring-4 focus-within:ring-blue-500/10 focus-within:bg-white transition-all duration-300">
+                            <div className="flex items-center gap-3 bg-slate-100 p-2 rounded-[24px] border focus-within:ring-4 focus-within:ring-blue-500/10 focus-within:bg-white transition-all duration-300">
                                 <div className="p-2 ml-1 text-slate-400"><Icon name="search" className="w-5 h-5" /></div>
                                 <input 
                                     type="text" 
